@@ -42,11 +42,20 @@ def test_max_price_and_year_filters_combine(driver, base_url):
     ("mileage_asc", lambda car: car.mileage, False),
 ])
 def test_sort_orders_the_results(driver, base_url, sort, key, descending):
+    # price_asc is also the default order; a server that ignored the sort choice is caught by the other cases.
     page = SearchPage.open(driver, base_url).search(sort=sort)
 
+    assert page.selected("sort") == sort
     values = [key(car) for car in page.cars()]
     assert len(values) == SEED_CAR_COUNT
     assert values == sorted(values, reverse=descending)
+
+
+@pytest.mark.parametrize("max_price", ["NaN", "Infinity", "abc"])
+def test_max_price_that_is_not_a_number_is_ignored(driver, base_url, max_price):
+    page = SearchPage.open(driver, base_url).search(max_price=max_price)
+
+    assert len(page.cars()) == SEED_CAR_COUNT
 
 
 def test_search_without_matches_says_so(driver, base_url):

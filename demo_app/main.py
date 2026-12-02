@@ -62,10 +62,13 @@ def parse_int(text):
 
 
 def parse_money(text):
+    """Returns the amount as a Decimal, or None for anything that is not a finite number
+    (Decimal accepts "NaN" and "Infinity", which cannot be compared with prices)."""
     try:
-        return Decimal(str(text).replace(",", "").replace("$", "").strip())
+        value = Decimal(str(text).replace(",", "").replace("$", "").strip())
     except (InvalidOperation, TypeError):
         return None
+    return value if value.is_finite() else None
 
 
 def validate_application(vehicle, full_name, email, credit_score, down_payment, term_months):
@@ -94,7 +97,7 @@ def create_app(store=None):
     app.state.store = store
 
     def is_admin(request):
-        return request.cookies.get(SESSION_COOKIE) in store.sessions
+        return store.has_session(request.cookies.get(SESSION_COOKIE))
 
     def require_api_key(key):
         if key is None:
@@ -176,7 +179,7 @@ def create_app(store=None):
 
     @app.post("/admin/logout")
     def admin_logout(request: Request):
-        store.sessions.discard(request.cookies.get(SESSION_COOKIE))
+        store.end_session(request.cookies.get(SESSION_COOKIE))
         response = RedirectResponse("/admin/login", status_code=303)
         response.delete_cookie(SESSION_COOKIE)
         return response
@@ -215,7 +218,7 @@ def create_app(store=None):
     def admin_mark_sold(request: Request, vehicle_id: int):
         if not is_admin(request):
             return RedirectResponse("/admin/login", status_code=303)
-        vehicle_or_404(vehicle_id).status = "sold"
+        store.mark_sold(vehicle_or_404(vehicle_id))
         return RedirectResponse("/admin", status_code=303)
 
     @app.get("/admin/applications")
@@ -248,7 +251,7 @@ def create_app(store=None):
     def api_mark_sold(vehicle_id: int, x_api_key: str | None = Header(None)):
         require_api_key(x_api_key)
         vehicle = vehicle_or_404(vehicle_id)
-        vehicle.status = "sold"
+        store.mark_sold(vehicle)
         return vehicle.to_dict()
 
     @app.post("/api/applications", status_code=201)

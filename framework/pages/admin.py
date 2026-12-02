@@ -83,9 +83,7 @@ class AdminVehiclesPage(AdminPage):
 
     def mark_sold(self, vehicle_id):
         row = self.driver.find_element("css selector", f'[data-test="vehicle-row"][data-vehicle-id="{vehicle_id}"]')
-        html = self.driver.find_element("tag name", "html")
-        row.find_element(*by_test("mark-sold")).click()
-        self.wait.until(lambda d: html.id != d.find_element("tag name", "html").id)
+        self.click_and_wait_for_reload(row.find_element(*by_test("mark-sold")))
         return AdminVehiclesPage(self.driver, self.base_url)
 
     def add_vehicle(self):

@@ -70,6 +70,8 @@ def test_empty_form_shows_an_error_for_every_required_field(driver, base_url):
     ("credit_score", 900, "Credit score must be between 300 and 850"),
     ("down_payment", 20000, "Amount financed must be at least $3,000.00"),
     ("down_payment", -1, "Down payment must be 0 or more"),
+    ("down_payment", "NaN", "Enter a down payment amount (0 is allowed)"),
+    ("credit_score", "abc", "Credit score must be between 300 and 850"),
 ])
 def test_invalid_value_is_rejected_and_the_form_keeps_the_input(driver, base_url, field, value, message):
     data = {**GOOD_APPLICANT, field: value}
@@ -78,6 +80,16 @@ def test_invalid_value_is_rejected_and_the_form_keeps_the_input(driver, base_url
     assert form.errors() == {field: message}
     assert form.value_of("full_name") == GOOD_APPLICANT["full_name"]
     assert form.value_of(field) == str(value)
+
+
+def test_zero_down_payment_is_accepted(driver, base_url):
+    form = open_application(driver, base_url, CAMRY_2021)
+
+    result = form.fill("Dana Ito", "dana@example.com", 750, 0, 60).submit()
+
+    offers = result.offers()
+    assert [o.lender for o in offers] == [PRIME, CREDIT_UNION], "Second Chance needs 15% down"
+    assert all(o.amount_financed == CAMRY_2021["price"] for o in offers)
 
 
 def test_admin_sees_the_new_application(driver, base_url, admin_credentials):

@@ -58,7 +58,7 @@ class BasePage:
     def type(self, name, value):
         field = self.find(name)
         field.clear()
-        if value:
+        if value is not None and value != "":  # 0 is a real value and must be typed
             field.send_keys(str(value))
 
     def choose(self, name, value):
@@ -67,9 +67,13 @@ class BasePage:
     def selected(self, name):
         return Select(self.find(name)).first_selected_option.get_attribute("value")
 
-    def click_and_wait_for_reload(self, name):
-        """Clicks a submit button and waits until the old page is gone, so the next read
-        cannot see the page that was shown before the click."""
+    def click_and_wait_for_reload(self, target):
+        """Clicks a submit button (a data-test name or an element) and waits until the old page
+        is gone, so the next read cannot see the page that was shown before the click."""
         html = self.driver.find_element(By.TAG_NAME, "html")
-        self.find(name).click()
-        self.wait.until(EC.staleness_of(html), f"Page did not reload after clicking '{name}'")
+        (self.find(target) if isinstance(target, str) else target).click()
+        self.wait.until(EC.staleness_of(html), f"Page did not reload after clicking {target!r}")
+        # The old page is gone, but the new one may still be loading; reading elements now can hit
+        # nodes of a document that is being replaced ("Node ... does not belong to the document").
+        self.wait.until(lambda d: d.execute_script("return document.readyState") == "complete",
+                        "New page did not finish loading")

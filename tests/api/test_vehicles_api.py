@@ -48,7 +48,22 @@ def test_filters(api, params, check):
 def test_sort(api, sort, key, descending):
     values = [key(v) for v in api.get("/api/vehicles", params={"sort": sort}).json()["vehicles"]]
 
+    assert len(values) == SEED_CAR_COUNT
     assert values == sorted(values, reverse=descending)
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity"])
+def test_max_price_that_is_not_finite_is_rejected(api, value):
+    response = api.get("/api/vehicles", params={"max_price": value})
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "abc"])
+def test_shop_page_survives_a_max_price_that_is_not_a_number(api, value):
+    response = api.get("/", params={"max_price": value})
+
+    assert response.status_code == 200
 
 
 def test_unknown_sort_is_a_bad_request(api):

@@ -35,7 +35,7 @@ An application is valid when the amount financed (price minus down payment) is a
 | Test runner | pytest (fixtures, parametrize, markers), pytest-xdist for parallel runs |
 | Browser automation | Selenium 4 with the Page Object Model (Selenium Manager handles drivers) |
 | API tests | requests |
-| Reporting | Allure (`allure-pytest`) and JUnit XML; screenshot and page source attached to every failed UI test |
+| Reporting | Allure (`allure-pytest`) and JUnit XML; screenshot and page source attached when a UI test fails in its test body |
 | CI | GitHub Actions, headless Chrome, 4 parallel workers |
 | App under test | FastAPI + Jinja2, in memory |
 
@@ -63,23 +63,23 @@ tests/
 
 ## Test coverage
 
-73 tests: 35 UI, 38 API. Five are marked `smoke`.
+84 tests: 41 UI, 43 API. Five are marked `smoke`.
 
 | Area | Tests | What is checked |
 |---|---|---|
-| Search (UI) | 11 | All cars listed; filter by make (3 makes); price and year filters together; 4 sort orders checked against the page data; empty result message; details page matches the search result |
-| Financing (UI) | 14 | Good credit gets 3 offers, cheapest first, each with the right APR, amount and monthly payment; 5 cases where one lender rule declines (score, down payment, term, car year); no approval at all; empty form shows every required field; 4 invalid values rejected while the form keeps the input; the new application shows up in admin; a sold car cannot be financed |
-| Admin (UI) | 10 | 3 admin pages redirect to login; 3 wrong credential cases; a new car appears on the shop site; an invalid car is not saved; a car marked sold leaves the search; logout ends the session |
-| Vehicles (API) | 23 | Response fields; 5 filters checked against the full list; 4 sorts; unknown sort is 400; one vehicle and 404; adding needs the key (401, 403) and stores nothing without it; a new car is read back and found; 5 invalid bodies are 422; sold cars leave the search |
+| Search (UI) | 14 | All cars listed; filter by make (3 makes); price and year filters together; 4 sort orders checked against the page data; a max price that is not a number (`NaN`, `Infinity`, `abc`) is ignored instead of breaking the page; empty result message; details page matches the search result |
+| Financing (UI) | 17 | Good credit gets 3 offers, cheapest first, each with the right APR, amount and monthly payment; 5 cases where one lender rule declines (score, down payment, term, car year); no approval at all; empty form shows every required field; 6 invalid values (including `NaN` and text) rejected while the form keeps the input; a zero down payment is accepted; the new application shows up in admin; a sold car cannot be financed |
+| Admin (UI) | 10 | 3 admin pages redirect to login; 3 wrong credential cases; a new car appears on the shop site; an invalid car is not saved; a car marked sold leaves the search; logout ends the session on the server too (the old cookie is refused when sent again) |
+| Vehicles (API) | 28 | Response fields; 5 filters checked against the full list; 4 sorts; unknown sort is 400; a max price of `NaN` or `Infinity` is 422 on the API and does not break the shop page; one vehicle and 404; adding needs the key (401, 403) and stores nothing without it; a new car is read back and found; 5 invalid bodies are 422; sold cars leave the search |
 | Applications (API) | 15 | Sent to every lender; monthly payment of every offer; a decline reason per lender; read back; every bad field listed in one 422; credit score boundaries 299/300/850/851; amount financed boundaries ($3,000 vs $2,999.99, zero and negative down payment); sold car is 409; unknown car or application is 404 |
 
 ### Do the tests catch real bugs?
 
-Eight bugs were put into the app, one at a time, and the whole suite was run against each:
+Eleven bugs were put into the app, one at a time, and the whole suite was run against each:
 
 | Bug put into the app | Tests that failed |
 |---|---|
-| Offers sorted most expensive first | 6 |
+| Offers sorted most expensive first | 7 |
 | Credit union accepts 72-month loans | 1 |
 | Monthly payment rounded down instead of half up | 2 |
 | Sold cars still listed in the search | 2 |
@@ -87,8 +87,11 @@ Eight bugs were put into the app, one at a time, and the whole suite was run aga
 | Loan applications page opens without logging in | 1 |
 | Make filter is case sensitive | 1 |
 | Down payment ignored in the amount financed | 2 |
+| `NaN` accepted as a money amount (the page answers HTTP 500) | 3 |
+| Logout deletes the browser cookie but the session stays valid on the server | 1 |
+| Sort choice ignored (always price, low to high) | 6 |
 
-Every bug was caught; with the app unchanged, all 73 tests pass.
+Every bug was caught; with the app unchanged, all 84 tests pass. The last three were found in a code review, where the first version of the suite missed them; the tests that catch them were added afterwards.
 
 ## How to run
 
@@ -128,4 +131,6 @@ In CI, the Allure results, the JUnit report and any failure screenshots are uplo
 - **An independent oracle.** The monthly payment is computed again in `tests/data.py` with its own formula, so a bug in the app's calculation cannot pass its own test.
 - **Money as `Decimal`.** Prices and payments are compared exactly, never as floats.
 - **Parallel by design.** Each pytest-xdist worker starts its own app on its own port, and each UI test opens its own browser.
-- **Tests that can fail.** The suite was checked against eight injected bugs (see above).
+- **Tests that can fail.** The suite was checked against eleven injected bugs (see above).
+- **Checked for flakiness.** After a submit, a page object waits until the old page is gone and the new one has finished loading; without the second wait, about one run in six read an element of a page that was being replaced. The UI tests were then run 8 times in a row in 4 parallel workers with no failure.
+- **Lenient search filters.** On the shop page, a filter value that is not a number is ignored and all cars are shown (the JSON API answers 422 instead).

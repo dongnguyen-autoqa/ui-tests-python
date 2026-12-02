@@ -2,6 +2,7 @@
 from decimal import Decimal
 
 import pytest
+import requests
 
 from framework.pages import AdminLoginPage, SearchPage, VehiclePage
 from tests.data import CAMRY_2021, SEED_CAR_COUNT
@@ -62,8 +63,14 @@ def test_car_marked_sold_leaves_the_shop_site(driver, base_url, admin_credential
 
 def test_logging_out_ends_the_session(driver, base_url, admin_credentials):
     vehicles = AdminLoginPage.open(driver, base_url).log_in(*admin_credentials)
+    old_cookie = driver.get_cookie("admin_session")["value"]
 
     vehicles.log_out()
     driver.get(base_url + "/admin")
-
     AdminLoginPage(driver, base_url)
+
+    # The browser no longer has the cookie; the server must also refuse it if someone replays it.
+    replay = requests.get(base_url + "/admin", cookies={"admin_session": old_cookie},
+                          allow_redirects=False, timeout=10)
+    assert replay.status_code == 303
+    assert replay.headers["location"] == "/admin/login"

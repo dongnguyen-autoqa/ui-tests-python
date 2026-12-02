@@ -91,8 +91,21 @@ class Store:
 
     def new_session(self):
         token = secrets.token_urlsafe(24)
-        self.sessions.add(token)
+        with self._lock:
+            self.sessions.add(token)
         return token
+
+    def has_session(self, token):
+        with self._lock:
+            return token in self.sessions
+
+    def end_session(self, token):
+        with self._lock:
+            self.sessions.discard(token)
+
+    def mark_sold(self, vehicle):
+        with self._lock:
+            vehicle.status = "sold"
 
     def search(self, make=None, max_price=None, min_year=None, max_mileage=None, sort="price_asc"):
         found = [v for v in self.vehicles.values() if v.status == "available"]
