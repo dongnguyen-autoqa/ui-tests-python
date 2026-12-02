@@ -132,5 +132,5 @@ In CI, the Allure results, the JUnit report and any failure screenshots are uplo
 - **Money as `Decimal`.** Prices and payments are compared exactly, never as floats.
 - **Parallel by design.** Each pytest-xdist worker starts its own app on its own port, and each UI test opens its own browser.
 - **Tests that can fail.** The suite was checked against eleven injected bugs (see above).
-- **Checked for flakiness.** After a submit, a page object waits until the old page is gone and the new one has finished loading; without the second wait, about one run in six read an element of a page that was being replaced. The UI tests were then run 8 times in a row in 4 parallel workers with no failure.
+- **Checked for flakiness.** Every page object waits until its URL is there and the document has finished loading, and after a submit that stays on the same page it first waits until the old page is gone; without the loading wait, about one run in six read an element of a page that was being replaced. The UI tests were then run 8 times in a row in 4 parallel workers with no failure.
 - **Lenient search filters.** On the shop page, a filter value that is not a number is ignored and all cars are shown (the JSON API answers 422 instead).

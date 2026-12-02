@@ -2,6 +2,7 @@
 from decimal import Decimal
 import re
 
+from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select, WebDriverWait
@@ -35,6 +36,12 @@ class BasePage:
         if self.path:
             self.wait.until(lambda d: re.search(self.path, d.current_url),
                             f"{type(self).__name__}: URL never matched {self.path}")
+        # The URL can change before the new document is built; reading elements too early can hit
+        # nodes of a document that is being replaced ("Node ... does not belong to the document").
+        # The script itself can fail during the switch, so those errors are retried, not raised.
+        WebDriverWait(driver, DEFAULT_TIMEOUT, ignored_exceptions=(WebDriverException,)).until(
+            lambda d: d.execute_script("return document.readyState") == "complete",
+            f"{type(self).__name__}: page did not finish loading")
         self.wait.until(EC.visibility_of_element_located(by_test(self.ready)),
                         f"{type(self).__name__}: '{self.ready}' never became visible")
 
@@ -73,7 +80,4 @@ class BasePage:
         html = self.driver.find_element(By.TAG_NAME, "html")
         (self.find(target) if isinstance(target, str) else target).click()
         self.wait.until(EC.staleness_of(html), f"Page did not reload after clicking {target!r}")
-        # The old page is gone, but the new one may still be loading; reading elements now can hit
-        # nodes of a document that is being replaced ("Node ... does not belong to the document").
-        self.wait.until(lambda d: d.execute_script("return document.readyState") == "complete",
-                        "New page did not finish loading")
+        # The caller then creates the next page object, which waits until the new page has loaded.
