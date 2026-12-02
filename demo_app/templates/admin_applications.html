@@ -1,0 +1,21 @@
+{% extends "admin_base.html" %}
+{% block title %}Loan applications{% endblock %}
+{% block content %}
+<h1 data-test="page-title">Loan applications</h1>
+{% if not applications %}<p data-test="no-applications">No applications yet.</p>{% endif %}
+<table data-test="applications-table">
+  <thead><tr><th>ID</th><th>Applicant</th><th>Vehicle</th><th>Status</th><th>Offers</th><th>Best offer</th></tr></thead>
+  <tbody>
+  {% for a in applications %}{% set v = vehicles[a.vehicle_id] %}
+  <tr data-test="application-row" data-application-id="{{ a.id }}">
+    <td data-test="app-id">{{ a.id }}</td>
+    <td data-test="app-applicant">{{ a.full_name }}</td>
+    <td data-test="app-vehicle">{{ v.year }} {{ v.make }} {{ v.model }}</td>
+    <td data-test="app-status">{{ a.status }}</td>
+    <td data-test="app-offers">{{ a.offers|length }}</td>
+    <td data-test="app-best">{% if a.offers %}{{ a.offers[0].lender }} {{ a.offers[0].monthly_payment|money }}/mo{% else %}-{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

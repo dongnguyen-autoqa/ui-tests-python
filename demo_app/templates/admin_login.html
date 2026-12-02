@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Admin login{% endblock %}
+{% block content %}
+<h1 data-test="page-title">Admin login</h1>
+<form method="post" action="/admin/login" class="card" data-test="login-form">
+  <label for="username">Username</label>
+  <input id="username" name="username" autocomplete="off" data-test="username">
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="off" data-test="password">
+  {% if error %}<div class="error" data-test="login-error">{{ error }}</div>{% endif %}
+  <p><button type="submit" data-test="login-button">Log in</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,59 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      marker:
+        description: "pytest marker to run (empty = everything)"
+        type: choice
+        options: ["", smoke, ui, api]
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests (headless Chrome, 4 workers)
+        run: >
+          pytest -n 4 --alluredir=allure-results --junitxml=artifacts/junit.xml
+          ${{ inputs.marker && format('-m {0}', inputs.marker) || '' }}
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-results
+          path: allure-results
+          retention-days: 14
+
+      - name: Upload screenshots and JUnit report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: artifacts
+          path: artifacts
+          if-no-files-found: ignore
+          retention-days: 14

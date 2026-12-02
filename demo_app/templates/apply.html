@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Apply for financing{% endblock %}
+{% block content %}
+<h1 data-test="page-title">Apply for financing</h1>
+<p data-test="apply-vehicle">{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }} &middot; {{ vehicle.price|money }}</p>
+<p class="muted">Your application is sent to our lending partners. Each lender decides on its own rules.</p>
+<form method="post" class="card" data-test="apply-form" novalidate>
+  {% for name, text in [("full_name", "Full name"), ("email", "Email"), ("credit_score", "Credit score (300-850)"), ("down_payment", "Down payment ($)")] %}
+  {% set test_id = name|replace("_", "-") %}
+  <label for="{{ name }}">{{ text }}</label>
+  <input id="{{ name }}" name="{{ name }}" value="{{ form.get(name, '') }}" autocomplete="off" data-test="{{ test_id }}">
+  {% if errors.get(name) %}<div class="error" data-test="error-{{ test_id }}">{{ errors[name] }}</div>{% endif %}
+  {% endfor %}
+  <label for="term_months">Term</label>
+  <select id="term_months" name="term_months" data-test="term-months">
+    {% for t in terms %}<option value="{{ t }}" {% if form.get("term_months") == t|string %}selected{% endif %}>{{ t }} months</option>{% endfor %}
+  </select>
+  {% if errors.get("term_months") %}<div class="error" data-test="error-term-months">{{ errors.term_months }}</div>{% endif %}
+  <p><button type="submit" data-test="submit-application">Submit application</button></p>
+</form>
+{% endblock %}

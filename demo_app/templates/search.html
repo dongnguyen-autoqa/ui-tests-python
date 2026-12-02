@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Find a car{% endblock %}
+{% block content %}
+<h1 data-test="page-title">Find a used car</h1>
+<form method="get" action="/" class="card filters" data-test="search-form">
+  <div>
+    <label for="make">Make</label>
+    <select id="make" name="make" data-test="filter-make">
+      <option value="">Any make</option>
+      {% for make in makes %}<option value="{{ make }}" {% if make == query.make %}selected{% endif %}>{{ make }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="max_price">Max price ($)</label>
+    <input id="max_price" name="max_price" value="{{ query.max_price }}" inputmode="decimal" data-test="filter-max-price">
+  </div>
+  <div>
+    <label for="min_year">From year</label>
+    <input id="min_year" name="min_year" value="{{ query.min_year }}" inputmode="numeric" data-test="filter-min-year">
+  </div>
+  <div>
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort" data-test="sort">
+      {% for value, text in sorts.items() %}<option value="{{ value }}" {% if value == query.sort %}selected{% endif %}>{{ text }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit" data-test="search-button">Search</button>
+</form>
+<p data-test="result-count">{{ vehicles|length }} car{{ "" if vehicles|length == 1 else "s" }} found</p>
+{% if not vehicles %}
+<div class="card" data-test="no-results">No cars match your search. Try fewer filters.</div>
+{% endif %}
+{% for v in vehicles %}
+<div class="card" data-test="vehicle-card" data-vehicle-id="{{ v.id }}">
+  <a href="/vehicles/{{ v.id }}" data-test="vehicle-title">{{ v.year }} {{ v.make }} {{ v.model }}</a>
+  <div><span data-test="vehicle-price">{{ v.price|money }}</span>
+    &middot; <span data-test="vehicle-mileage">{{ "{:,}".format(v.mileage) }} mi</span></div>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}
+{% block title %}Vehicles{% endblock %}
+{% block content %}
+<h1 data-test="page-title">Vehicles</h1>
+<p><a class="button" href="/admin/vehicles/new" data-test="add-vehicle">Add vehicle</a></p>
+<table data-test="vehicles-table">
+  <thead><tr><th>ID</th><th>Vehicle</th><th>Price</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for v in vehicles %}
+  <tr data-test="vehicle-row" data-vehicle-id="{{ v.id }}">
+    <td>{{ v.id }}</td>
+    <td data-test="row-title">{{ v.year }} {{ v.make }} {{ v.model }}</td>
+    <td data-test="row-price">{{ v.price|money }}</td>
+    <td data-test="row-status">{{ v.status }}</td>
+    <td>{% if v.status == "available" %}
+      <form method="post" action="/admin/vehicles/{{ v.id }}/sold" class="inline">
+        <button type="submit" data-test="mark-sold">Mark sold</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

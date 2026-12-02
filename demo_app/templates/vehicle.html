@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1 data-test="vehicle-heading">{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}</h1>
+  <p>Price: <strong data-test="vehicle-price">{{ vehicle.price|money }}</strong></p>
+  <p>Mileage: <span data-test="vehicle-mileage">{{ "{:,}".format(vehicle.mileage) }} mi</span></p>
+  {% if vehicle.status == "available" %}
+  <a class="button" href="/vehicles/{{ vehicle.id }}/apply" data-test="apply-button">Apply for financing</a>
+  {% else %}
+  <p class="error" data-test="sold-notice">This vehicle has been sold.</p>
+  {% endif %}
+</div>
+<a href="/" data-test="back-to-search">Back to search</a>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "admin_base.html" %}
+{% block title %}Add vehicle{% endblock %}
+{% block content %}
+<h1 data-test="page-title">Add vehicle</h1>
+<form method="post" class="card" data-test="vehicle-form" novalidate>
+  {% for name, text in [("make", "Make"), ("model", "Model"), ("year", "Year"), ("mileage", "Mileage"), ("price", "Price ($)")] %}
+  <label for="{{ name }}">{{ text }}</label>
+  <input id="{{ name }}" name="{{ name }}" value="{{ form.get(name, '') }}" autocomplete="off" data-test="{{ name }}">
+  {% endfor %}
+  {% for message in errors %}<div class="error" data-test="form-error">{{ message }}</div>{% endfor %}
+  <p><button type="submit" data-test="save-vehicle">Save</button></p>
+</form>
+{% endblock %}

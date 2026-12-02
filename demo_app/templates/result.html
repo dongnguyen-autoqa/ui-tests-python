@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Application {{ application.id }}{% endblock %}
+{% block content %}
+<h1 data-test="page-title">Application #<span data-test="application-id">{{ application.id }}</span></h1>
+<p data-test="result-vehicle">{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }} &middot; {{ vehicle.price|money }}</p>
+{% if application.offers %}
+<p data-test="result-summary">{{ application.offers|length }} lender{{ "" if application.offers|length == 1 else "s" }} approved your application.</p>
+<table data-test="offers">
+  <thead><tr><th>Lender</th><th>APR</th><th>Term</th><th>Amount financed</th><th>Monthly payment</th></tr></thead>
+  <tbody>
+  {% for o in application.offers %}
+  <tr data-test="offer-row">
+    <td data-test="offer-lender">{{ o.lender }}</td>
+    <td data-test="offer-apr">{{ o.apr }}%</td>
+    <td data-test="offer-term">{{ o.term_months }} months</td>
+    <td data-test="offer-amount">{{ o.amount_financed|money }}</td>
+    <td data-test="offer-monthly">{{ o.monthly_payment|money }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="card error" data-test="result-summary">No lender could approve this application.</div>
+{% endif %}
+<p><a href="/" data-test="back-to-search">Back to search</a></p>
+{% endblock %}

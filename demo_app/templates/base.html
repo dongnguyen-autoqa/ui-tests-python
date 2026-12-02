@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Used Cars{% endblock %} - Demo Motors</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6f8; color: #1d2330; }
+    header { background: #1d3557; color: #fff; padding: 12px 24px; display: flex; gap: 24px; align-items: center; }
+    header a { color: #fff; text-decoration: none; }
+    header .brand { font-weight: 700; font-size: 18px; }
+    main { max-width: 980px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e6ea; }
+    form.inline { display: inline; }
+    label { display: block; margin: 8px 0 4px; font-weight: 600; }
+    input, select { padding: 6px 8px; font-size: 14px; }
+    button, .button { background: #1d3557; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-block; }
+    header button { background: #457b9d; }
+    .error { color: #b00020; margin: 4px 0; }
+    .muted { color: #5c6573; }
+    .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  </style>
+</head>
+<body>
+<header>
+  {% block nav %}
+  <a class="brand" href="/" data-test="home-link">Demo Motors</a>
+  <a href="/admin" data-test="admin-link">Admin</a>
+  {% endblock %}
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>
